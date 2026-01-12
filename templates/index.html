@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --apple-blue: #0071e3;
+            --apple-bg: #f5f5f7;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--apple-bg);
+            color: #1d1d1f;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .apple-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+        }
+
+        .btn-primary {
+            background-color: var(--apple-blue);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 980px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary:hover {
+            background-color: #0077ed;
+            transform: scale(1.02);
+        }
+
+        .nav-blur {
+            background: rgba(245, 245, 247, 0.7);
+            backdrop-filter: saturate(180%) blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d2d2d7; border-radius: 10px; }
+
+        .heading-gradient {
+            background: linear-gradient(180deg, #1d1d1f 0%, #424245 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-blur border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 font-semibold text-[19px] tracking-tight">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                File Insights
+            </div>
+            <div class="flex gap-8 text-[12px] font-medium text-gray-500 uppercase tracking-widest">
+                <a href="#" class="hover:text-blue-600 transition-colors">Upload</a>
+                <a href="#" class="hover:text-blue-600 transition-colors">Results</a>
+                <a href="#" class="hover:text-blue-600 transition-colors">Q&A</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-8 py-16">
+        <div class="flex flex-col lg:flex-row justify-between items-start gap-12 mb-20">
+            <div class="max-w-2xl">
+                <p class="text-[14px] font-semibold text-gray-400 uppercase tracking-[0.2em] mb-4">Intelligence Engine</p>
+                <h1 class="text-[56px] leading-[1.1] font-bold tracking-tight heading-gradient mb-8">
+                    Understand any file<br>in seconds.
+                </h1>
+                <p class="text-[21px] text-gray-500 leading-relaxed font-normal max-w-xl">
+                    Experience localized AI analysis. Upload media or documents to generate summaries and engage in contextual dialogue.
+                </p>
+            </div>
+
+            <div id="upload-box" class="apple-card p-8 w-full max-w-md">
+                <h3 class="text-[21px] font-semibold mb-6">Upload</h3>
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <label class="text-[14px] font-medium text-blue-600 cursor-pointer hover:underline">
+                            Choose File
+                            <input type="file" id="fileInput" class="hidden" onchange="handleFileUpload(this)">
+                        </label>
+                        <span id="file-status" class="text-[13px] text-gray-400 truncate max-w-[150px]">No selection</span>
+                    </div>
+                    <button id="analyze-btn" onclick="triggerAnalysis()" class="btn-primary w-full text-[17px]">
+                        Start Analysis
+                    </button>
+                    <p id="detect-msg" class="text-[11px] text-center text-gray-400"></p>
+                </div>
+            </div>
+        </div>
+        <div id="progress-container" class="w-fully my-4 hidden">
+            <div class="w-full bg -gray-200 rounded-full h-4">
+                <div id="progress-bar" class="bg-blue-500 h-4 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="progress-label" class="text-sm mt-1 text-gray-700">Processing...</div>
+        </div>
+
+        <div id="analysis-section" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8 pt-12 border-t border-gray-200">
+
+            <div class="apple-card p-8 flex flex-col h-[700px]">
+                <div class="flex justify-between items-start mb-8">
+                    <div>
+                        <h2 class="text-[24px] font-semibold" id="file-description-title">Executive Summary</h2>
+                        <p class="text-[14px] text-gray-400">Structured intelligence report</p>
+                    </div>
+                    <span class="px-3 py-1 bg-gray-100 text-[11px] font-bold rounded-full uppercase" id="file-type-label">DOC</span>
+                </div>
+
+                <div id="summary-content" class="flex-1 text-[16px] text-gray-700 leading-relaxed whitespace-pre-wrap overflow-y-auto custom-scrollbar pr-4">
+                    </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <button onclick="downloadMD()" class="text-[13px] font-semibold text-blue-600 flex items-center gap-2 hover:opacity-70 transition-opacity">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Download Markdown Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="apple-card p-8 flex flex-col h-[700px]">
+                <div class="mb-8">
+                    <h2 class="text-[24px] font-semibold">Dialogue</h2>
+                    <p class="text-[14px] text-gray-400">Question the document context</p>
+                </div>
+
+                <div id="chat-window" class="flex-1 overflow-y-auto custom-scrollbar space-y-6 mb-6 pr-2">
+                    </div>
+
+                <div class="relative bg-gray-50 rounded-2xl p-2 border border-gray-100">
+                    <input type="text" id="chatInput" placeholder="Ask anything..."
+                           class="w-full bg-transparent text-[15px] py-3 px-4 focus:outline-none" onkeypress="handleChatKey(event)">
+                    <button onclick="sendChat()" class="absolute right-4 top-1/2 -translate-y-1/2 text-blue-600 font-bold p-2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
